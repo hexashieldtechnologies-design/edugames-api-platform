@@ -1,0 +1,18 @@
+node_modules/
+logs/
+*.log
+.env
+.env.local
+.vercel
+
+# Large source ZIP packages — too big for Vercel (use separate storage)
+eng/*.zip
+math/*.zip
+
+# Extracted source directories (raw game source, not needed for deployment)
+eng/extracted/
+math/extracted/
+
+# Nested .git repos inside game source folders
+eng/**/.git
+math/**/.git

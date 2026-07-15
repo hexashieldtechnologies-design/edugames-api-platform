@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EduGames Player</title>
+    <meta name="description" content="Full-screen EduGames API player.">
+    <link rel="stylesheet" href="/play.css">
+  </head>
+  <body>
+    <main class="player-shell">
+      <header class="player-bar">
+        <a class="player-back" href="/#library">Back to games</a>
+        <div class="player-title">
+          <span id="player-subject">Loading</span>
+          <h1 id="player-title">Loading game</h1>
+        </div>
+        <button class="player-action" id="fullscreen-button" type="button">Full screen</button>
+      </header>
+      <section class="player-stage" aria-label="Game player">
+        <iframe id="player-frame" title="Game player" allowfullscreen></iframe>
+        <div class="player-loading" id="player-loading">Loading game...</div>
+      </section>
+    </main>
+    <script src="/play.js" defer></script>
+  </body>
+</html>

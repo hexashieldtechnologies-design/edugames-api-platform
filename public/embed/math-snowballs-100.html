@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>100 Snowballs Demo</title>
+    <style>
+      :root {
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #142124;
+        background: #d9f1ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        background: #b9e5ff;
+      }
+
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        background: rgba(255, 255, 255, 0.82);
+        border-bottom: 1px solid rgba(20, 33, 36, 0.12);
+      }
+
+      footer {
+        border-top: 1px solid rgba(20, 33, 36, 0.12);
+        border-bottom: 0;
+      }
+
+      h1,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.2rem, 3vw, 2rem);
+      }
+
+      .scoreboard {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-weight: 900;
+      }
+
+      .scoreboard span,
+      button {
+        border-radius: 8px;
+        border: 1px solid rgba(20, 33, 36, 0.15);
+        background: #fff;
+        padding: 8px 10px;
+      }
+
+      main {
+        position: relative;
+        overflow: hidden;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: crosshair;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      button {
+        min-height: 42px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .primary {
+        background: #0f8b8d;
+        color: #fff;
+        border-color: #0f8b8d;
+      }
+
+      .message {
+        font-weight: 900;
+        color: #0b686b;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>100 Snowballs</h1>
+        <p id="target-text">Make 10 snowballs.</p>
+      </div>
+      <div class="scoreboard">
+        <span id="count">0 snowballs</span>
+        <span id="score">Score 0</span>
+      </div>
+    </header>
+    <main>
+      <canvas id="field"></canvas>
+    </main>
+    <footer>
+      <div class="controls">
+        <button id="add" class="primary" type="button">Add snowball</button>
+        <button id="clear" type="button">Clear</button>
+        <button id="submit" type="button">Submit</button>
+      </div>
+      <p class="message" id="message"></p>
+    </footer>
+    <script>
+      const canvas = document.querySelector("#field");
+      const ctx = canvas.getContext("2d");
+      const countEl = document.querySelector("#count");
+      const scoreEl = document.querySelector("#score");
+      const targetEl = document.querySelector("#target-text");
+      const messageEl = document.querySelector("#message");
+      const targets = [10, 12, 15, 20, 25];
+      let targetIndex = 0;
+      let score = 0;
+      let snowballs = [];
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(320, Math.floor(rect.width * devicePixelRatio));
+        canvas.height = Math.max(240, Math.floor(rect.height * devicePixelRatio));
+        draw();
+      }
+
+      function addSnowball(x, y) {
+        const width = canvas.width / devicePixelRatio;
+        const height = canvas.height / devicePixelRatio;
+        snowballs.push({
+          x: x ?? 50 + Math.random() * Math.max(80, width - 100),
+          y: y ?? 90 + Math.random() * Math.max(80, height - 160),
+          r: 16 + Math.random() * 10
+        });
+        update();
+      }
+
+      function drawTree(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#4b3429";
+        ctx.fillRect(-8, 30, 16, 35);
+        ctx.fillStyle = "#1f4d43";
+        ctx.beginPath();
+        ctx.moveTo(0, -68);
+        ctx.lineTo(-48, 24);
+        ctx.lineTo(48, 24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#2f665a";
+        ctx.beginPath();
+        ctx.moveTo(0, -35);
+        ctx.lineTo(-42, 45);
+        ctx.lineTo(42, 45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function draw() {
+        const width = canvas.width / devicePixelRatio;
+        const height = canvas.height / devicePixelRatio;
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "#9fd4f0";
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = "#eef8fb";
+        ctx.beginPath();
+        ctx.ellipse(width * 0.5, height + 80, width * 0.7, height * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawTree(70, height - 130, 0.75);
+        drawTree(width - 70, height - 145, 0.9);
+        drawTree(width - 180, height - 120, 0.65);
+
+        for (const ball of snowballs) {
+          ctx.fillStyle = "rgba(20, 33, 36, 0.12)";
+          ctx.beginPath();
+          ctx.ellipse(ball.x + 8, ball.y + ball.r, ball.r * 0.95, ball.r * 0.35, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(20, 33, 36, 0.08)";
+          ctx.beginPath();
+          ctx.arc(ball.x + ball.r * 0.3, ball.y - ball.r * 0.3, ball.r * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function update() {
+        const target = targets[targetIndex];
+        countEl.textContent = `${snowballs.length} snowballs`;
+        scoreEl.textContent = `Score ${score}`;
+        targetEl.textContent = `Make ${target} snowballs.`;
+        draw();
+      }
+
+      async function report(completed) {
+        const gameId = "math-snowballs-100";
+        await fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ gameId, playerId: "embed-student", percent: completed ? 100 : Math.min(99, snowballs.length * 5), completed })
+        }).catch(() => {});
+        if (completed) {
+          await fetch("/api/score", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ gameId, playerName: "Embed Student", score, maxScore: 100 })
+          }).catch(() => {});
+        }
+      }
+
+      document.querySelector("#add").addEventListener("click", () => addSnowball());
+      document.querySelector("#clear").addEventListener("click", () => {
+        snowballs = [];
+        messageEl.textContent = "";
+        update();
+      });
+      document.querySelector("#submit").addEventListener("click", async () => {
+        const target = targets[targetIndex];
+        if (snowballs.length === target) {
+          score += 20;
+          messageEl.textContent = "Correct. Next target ready.";
+          targetIndex = (targetIndex + 1) % targets.length;
+          snowballs = [];
+          await report(score >= 100);
+        } else {
+          messageEl.textContent = `Current count is ${snowballs.length}. Target is ${target}.`;
+          await report(false);
+        }
+        update();
+      });
+      canvas.addEventListener("click", (event) => {
+        const rect = canvas.getBoundingClientRect();
+        addSnowball(event.clientX - rect.left, event.clientY - rect.top);
+      });
+      addEventListener("resize", resize);
+      resize();
+      update();
+    </script>
+  </body>
+</html>

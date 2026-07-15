@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Syllable Bats Demo</title>
+    <style>
+      :root {
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #fff;
+        background: #281039;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        background:
+          linear-gradient(180deg, #4e38aa 0%, #281039 100%);
+      }
+
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 18px;
+        background: rgba(24, 9, 36, 0.78);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        border-bottom: 0;
+      }
+
+      h1,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.2rem, 3vw, 2rem);
+      }
+
+      main {
+        position: relative;
+        display: grid;
+        align-content: center;
+        gap: 34px;
+        padding: 26px;
+        overflow: hidden;
+      }
+
+      .branch {
+        position: absolute;
+        left: -4vw;
+        right: -4vw;
+        height: 28px;
+        background: #6b4a3e;
+        border-radius: 999px;
+        box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      .branch.top {
+        top: 22%;
+        transform: rotate(-2deg);
+      }
+
+      .branch.bottom {
+        bottom: 28%;
+        transform: rotate(2deg);
+      }
+
+      .target,
+      .choices {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .bat {
+        width: min(180px, 42vw);
+        min-height: 150px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 950;
+        cursor: pointer;
+      }
+
+      .bat-shape {
+        width: 138px;
+        height: 108px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        background: #18c6b7;
+        color: #fff;
+        border-radius: 50% 50% 44% 44%;
+        box-shadow: 0 16px 28px rgba(0, 0, 0, 0.25);
+      }
+
+      .bat-shape::before,
+      .bat-shape::after {
+        content: "";
+        position: absolute;
+        top: 28px;
+        width: 58px;
+        height: 58px;
+        background: inherit;
+        transform: rotate(45deg);
+        z-index: -1;
+      }
+
+      .bat-shape::before {
+        left: -38px;
+      }
+
+      .bat-shape::after {
+        right: -38px;
+      }
+
+      .bat strong {
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: #fff;
+        color: #142124;
+      }
+
+      .bat[data-color="coral"] .bat-shape {
+        background: #e4572e;
+      }
+
+      .bat[data-color="yellow"] .bat-shape {
+        background: #f4a62a;
+      }
+
+      .bat[data-color="plum"] .bat-shape {
+        background: #8b4cc7;
+      }
+
+      .scoreboard {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-weight: 900;
+      }
+
+      .scoreboard span,
+      button.reset {
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        padding: 8px 10px;
+      }
+
+      .message {
+        font-weight: 900;
+        color: #ffe58a;
+      }
+
+      button.reset {
+        min-height: 42px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Syllable Bats</h1>
+        <p id="prompt">Match the syllable count.</p>
+      </div>
+      <div class="scoreboard">
+        <span id="round">Round 1</span>
+        <span id="score">Score 0</span>
+      </div>
+    </header>
+    <main>
+      <div class="branch top"></div>
+      <div class="branch bottom"></div>
+      <div class="target" id="target"></div>
+      <div class="choices" id="choices"></div>
+    </main>
+    <footer>
+      <button class="reset" id="reset" type="button">Reset</button>
+      <p class="message" id="message"></p>
+    </footer>
+    <script>
+      const rounds = [
+        { target: { word: "POLICE", syllables: 2 }, choices: [{ word: "SWIM", syllables: 1 }, { word: "HELLO", syllables: 2 }, { word: "REPORTER", syllables: 3 }] },
+        { target: { word: "BUTTERFLY", syllables: 3 }, choices: [{ word: "FISH", syllables: 1 }, { word: "MONKEY", syllables: 2 }, { word: "BUTTERFLY", syllables: 3 }] },
+        { target: { word: "BIRD", syllables: 1 }, choices: [{ word: "BIRD", syllables: 1 }, { word: "RABBIT", syllables: 2 }, { word: "DINOSAUR", syllables: 3 }] },
+        { target: { word: "WINDOW", syllables: 2 }, choices: [{ word: "SUN", syllables: 1 }, { word: "WINDOW", syllables: 2 }, { word: "TOMORROW", syllables: 3 }] },
+        { target: { word: "BANANA", syllables: 3 }, choices: [{ word: "FISH", syllables: 1 }, { word: "RABBIT", syllables: 2 }, { word: "BANANA", syllables: 3 }] }
+      ];
+
+      const colors = ["teal", "coral", "yellow", "plum"];
+      let index = 0;
+      let score = 0;
+
+      function batHtml(word, color, value) {
+        return `
+          <button class="bat" data-syllables="${value}" data-color="${color}" type="button">
+            <span class="bat-shape"><strong>${word}</strong></span>
+          </button>
+        `;
+      }
+
+      function render() {
+        const round = rounds[index];
+        document.querySelector("#round").textContent = `Round ${index + 1}`;
+        document.querySelector("#score").textContent = `Score ${score}`;
+        document.querySelector("#prompt").textContent = `Find another ${round.target.syllables}-syllable word.`;
+        document.querySelector("#target").innerHTML = batHtml(round.target.word, "teal", round.target.syllables);
+        document.querySelector("#choices").innerHTML = round.choices.map((choice, choiceIndex) => batHtml(choice.word, colors[choiceIndex + 1], choice.syllables)).join("");
+        document.querySelectorAll("#choices .bat").forEach((button) => {
+          button.addEventListener("click", () => choose(Number(button.dataset.syllables)));
+        });
+      }
+
+      async function choose(syllables) {
+        const round = rounds[index];
+        if (syllables === round.target.syllables) {
+          score += 20;
+          document.querySelector("#message").textContent = "Correct match.";
+          index = (index + 1) % rounds.length;
+          await report(score >= 100);
+        } else {
+          document.querySelector("#message").textContent = "Try another bat.";
+          await report(false);
+        }
+        render();
+      }
+
+      async function report(completed) {
+        const gameId = "english-syllable-bats";
+        await fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ gameId, playerId: "embed-student", percent: Math.min(100, score), completed })
+        }).catch(() => {});
+        if (completed) {
+          await fetch("/api/score", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ gameId, playerName: "Embed Student", score, maxScore: 100 })
+          }).catch(() => {});
+        }
+      }
+
+      document.querySelector("#reset").addEventListener("click", () => {
+        index = 0;
+        score = 0;
+        document.querySelector("#message").textContent = "";
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

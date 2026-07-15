@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EduGames API Platform</title>
+    <meta name="description" content="Educational games API marketplace for Math and English games.">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="EduGames API home">
+        <span class="brand-mark">EG</span>
+        <span>
+          <strong>EduGames API</strong>
+          <small>Game marketplace</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#buy-api">Buy API</a>
+        <a href="#library">Games</a>
+        <a href="#api">API</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#docs">Docs</a>
+      </nav>
+      <a class="header-action" href="#buy-api">Get API key</a>
+    </header>
+
+    <main id="top">
+      <section class="hero-section" aria-labelledby="hero-title">
+        <div class="hero-overlay"></div>
+        <div class="hero-grid">
+          <div class="hero-content">
+            <p class="eyebrow">Premium educational games API</p>
+            <h1 id="hero-title">Buy one API key. Embed 15 games anywhere.</h1>
+            <p class="hero-copy">Give your API key to any developer or AI agent and they can fetch the Math and English game catalog, copy iframe embeds, and run these games inside their own website.</p>
+            <div class="hero-actions">
+              <a class="primary-button" href="#buy-api">Buy API key</a>
+              <a class="secondary-button" href="#library">View games</a>
+            </div>
+            <div class="hero-badges" aria-label="API highlights">
+              <span>Math: 7 games</span>
+              <span>English: 8 games</span>
+              <span>$20/month</span>
+            </div>
+          </div>
+
+          <section class="hero-api-card" id="buy-api" aria-labelledby="buy-api-title">
+            <p class="eyebrow">Instant access</p>
+            <h2 id="buy-api-title">$20/month API key</h2>
+            <p>Generate a live-style API key, copy it, and use it to connect this game library to another website.</p>
+            <form class="quick-checkout-form" id="quick-checkout-form">
+              <label for="quick-buyer-name">Buyer name</label>
+              <input id="quick-buyer-name" autocomplete="organization" placeholder="School or company">
+              <label for="quick-buyer-email">Buyer email</label>
+              <input id="quick-buyer-email" type="email" autocomplete="email" placeholder="admin@school.com" required>
+              <label for="quick-buyer-domain">Website domain</label>
+              <input id="quick-buyer-domain" autocomplete="url" placeholder="myschool.com">
+              <button class="primary-button full-width" type="submit">Generate API key</button>
+              <p id="quick-purchase-status" class="form-status" aria-live="polite"></p>
+            </form>
+            <div class="quick-api-output" id="quick-api-output" hidden>
+              <span>Your API key</span>
+              <code id="quick-api-key"></code>
+              <button class="small-button primary full-width" id="copy-quick-api-key" type="button">Copy API key</button>
+              <p>Give this key to any AI agent or developer to embed the games in another website.</p>
+              <label for="agent-prompt">Agent instruction</label>
+              <textarea id="agent-prompt" rows="4" readonly></textarea>
+              <button class="small-button full-width" id="copy-agent-prompt" type="button">Copy agent instruction</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="hero-rail" aria-label="Platform summary">
+          <div>
+            <strong id="stat-games">0</strong>
+            <span>playable games</span>
+          </div>
+          <div>
+            <strong id="stat-math">0</strong>
+            <span>Math games</span>
+          </div>
+          <div>
+            <strong id="stat-english">0</strong>
+            <span>English games</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section band-white" id="library" aria-labelledby="library-title">
+        <div class="section-heading">
+          <p class="eyebrow">Game library</p>
+          <h2 id="library-title">15 ready-to-play Math and English games</h2>
+          <p>Customers can play here, copy iframe embeds, or use the API key to load this catalog inside another website.</p>
+        </div>
+        <div class="category-tabs" id="category-tabs" role="tablist" aria-label="Game categories"></div>
+        <div class="category-summary" id="category-summary"></div>
+        <div class="game-grid" id="game-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="section api-section" id="api" aria-labelledby="api-title">
+        <div class="section-heading">
+          <p class="eyebrow">Developer API</p>
+          <h2 id="api-title">Test the catalog with your API key</h2>
+          <p>Use the generated key with endpoints for games, embeds, scores, progress, analytics, and docs.</p>
+        </div>
+        <div class="api-workbench">
+          <form class="api-controls" id="api-form">
+            <label for="endpoint-select">Endpoint</label>
+            <select id="endpoint-select"></select>
+
+            <label for="api-key-input">API key</label>
+            <input id="api-key-input" value="pk_sandbox_edugames_001" autocomplete="off">
+
+            <label for="request-body">JSON body</label>
+            <textarea id="request-body" rows="8" spellcheck="false"></textarea>
+
+            <button class="primary-button full-width" type="submit">Run request</button>
+          </form>
+          <div class="response-panel">
+            <div class="panel-header">
+              <span>Response</span>
+              <button class="text-button" id="copy-response" type="button">Copy JSON</button>
+            </div>
+            <pre id="api-response">{}</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section band-white" id="dashboard" aria-labelledby="dashboard-title">
+        <div class="section-heading">
+          <p class="eyebrow">Customer and admin dashboard</p>
+          <h2 id="dashboard-title">Usage, keys, billing, games, and operations</h2>
+        </div>
+        <div class="dashboard-layout">
+          <div class="dashboard-panel">
+            <div class="panel-header">
+              <span>Customer workspace</span>
+              <button class="text-button" id="regenerate-key" type="button">Regenerate keys</button>
+            </div>
+            <div class="key-grid" id="key-grid"></div>
+          </div>
+          <div class="dashboard-panel">
+            <div class="panel-header">
+              <span>Analytics</span>
+              <a class="text-button" href="#api">Open tester</a>
+            </div>
+            <div class="metric-grid" id="metric-grid"></div>
+            <div class="bar-chart" id="bar-chart"></div>
+          </div>
+          <div class="dashboard-panel purchase-panel" id="purchase-panel">
+            <div class="panel-header">
+              <span>$20 Monthly API</span>
+              <span class="status-pill">instant key</span>
+            </div>
+            <form class="checkout-form" id="checkout-form">
+              <input id="checkout-plan" type="hidden" value="monthly-api">
+              <label for="buyer-name">Buyer name</label>
+              <input id="buyer-name" autocomplete="organization" placeholder="School or company name">
+              <label for="buyer-email">Buyer email</label>
+              <input id="buyer-email" type="email" autocomplete="email" placeholder="admin@school.com" required>
+              <label for="buyer-domain">Allowed domain</label>
+              <input id="buyer-domain" autocomplete="url" placeholder="school.com">
+              <button class="primary-button full-width" type="submit">Buy API for $20/month</button>
+              <p id="purchase-status" class="form-status" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="dashboard-panel admin-buyers-panel">
+            <div class="panel-header">
+              <span>Admin buyer panel</span>
+              <span class="status-pill" id="buyer-summary">0 active</span>
+            </div>
+            <div class="buyer-list" id="buyer-list"></div>
+          </div>
+          <div class="dashboard-panel wide">
+            <div class="panel-header">
+              <span>Admin controls</span>
+              <span class="status-pill">online</span>
+            </div>
+            <div class="admin-grid">
+              <div>Users</div>
+              <div>Customers</div>
+              <div>Games</div>
+              <div>Categories</div>
+              <div>Questions</div>
+              <div>API Keys</div>
+              <div>Plans</div>
+              <div>Coupons</div>
+              <div>Orders</div>
+              <div>Payments</div>
+              <div>Analytics</div>
+              <div>Logs</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section band-tint" id="docs" aria-labelledby="docs-title">
+        <div class="section-heading">
+          <p class="eyebrow">Documentation preview</p>
+          <h2 id="docs-title">Auth, SDKs, embeds, and route examples</h2>
+        </div>
+        <div class="docs-layout">
+          <div class="endpoint-list" id="endpoint-list"></div>
+          <div class="code-panel">
+            <div class="panel-header">
+              <span>SDK example</span>
+              <select id="sdk-select" aria-label="SDK language"></select>
+            </div>
+            <pre id="sdk-code"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section band-white" id="pricing" aria-labelledby="pricing-title">
+        <div class="section-heading">
+          <p class="eyebrow">Subscription plans</p>
+          <h2 id="pricing-title">Built for API usage control</h2>
+        </div>
+        <div class="pricing-grid" id="pricing-grid"></div>
+      </section>
+
+      <section class="section faq-section" aria-labelledby="faq-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">FAQ and contact</p>
+          <h2 id="faq-title">Ready for schools and developers</h2>
+        </div>
+        <div class="faq-grid">
+          <details open>
+            <summary>Can customers embed games?</summary>
+            <p>Yes. Each playable game exposes iframe, JavaScript, and React-style embed snippets.</p>
+          </details>
+          <details>
+            <summary>Can the API be extended?</summary>
+            <p>Yes. The API can be extended later, but this premium page currently shows only the selected 15 playable games.</p>
+          </details>
+          <details>
+            <summary>Are payments connected?</summary>
+            <p>The page includes subscription plan logic and payment-provider slots. Real Stripe, Razorpay, PayPal, Cashfree, or UPI credentials can be added later.</p>
+          </details>
+          <form class="contact-form" id="contact-form">
+            <label for="contact-email">Email</label>
+            <input id="contact-email" type="email" placeholder="school@example.com">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" rows="4" placeholder="Tell us about your game API needs"></textarea>
+            <button class="primary-button" type="submit">Send request</button>
+            <p id="contact-status" class="form-status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>EduGames API Platform</span>
+      <span>Premium Math and English games connected to one API key.</span>
+    </footer>
+
+    <div class="modal" id="game-modal" aria-hidden="true">
+      <div class="modal-surface" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <h2 id="modal-title">Game demo</h2>
+          <button class="icon-button" id="close-modal" type="button" aria-label="Close demo">X</button>
+        </div>
+        <iframe id="game-frame" title="Game demo" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
